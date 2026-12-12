@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | NYRA by Dreamsquare - All 73 Plots Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: {
+                            950: '#04100F',
+                            900: '#071918',
+                            800: '#0B2624',
+                            700: '#123835',
+                        },
+                        gold: {
+                            200: '#F3E5AB',
+                            300: '#E5CE7B',
+                            400: '#D4AF37',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #071918; color: #F4F7F5; }
+        .glass-panel {
+            background: linear-gradient(145deg, rgba(11, 38, 36, 0.88) 0%, rgba(7, 25, 24, 0.96) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center px-4">
+        <div class="glass-panel rounded-3xl p-8 max-w-md w-full text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gold-400/15 border border-gold-400/40 flex items-center justify-center text-gold-300 text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h1 class="font-display text-2xl font-bold text-gold-200 tracking-wider">NYRA ADMIN</h1>
+            <p class="text-xs uppercase tracking-[0.22em] text-gray-400 mt-1 mb-6">Dreamsquare All 73 Plots Control</p>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="admin-pin" class="block text-xs uppercase tracking-wider text-gold-200 font-semibold mb-2 text-left">Admin Security PIN</label>
+                    <input type="password" id="admin-pin" placeholder="Enter PIN (Default: 0777)" required class="w-full px-4 py-3.5 rounded-xl bg-forest-950 border border-gold-400/35 text-white text-center text-lg tracking-widest focus:outline-none focus:border-gold-300">
+                </div>
+                <p id="login-error" class="hidden text-xs text-red-400 font-medium">Incorrect PIN. Try default PIN: 0777</p>
+                <button type="submit" class="w-full py-3.5 rounded-full bg-gradient-to-r from-gold-400 to-gold-300 text-forest-950 font-bold text-sm hover:brightness-110 transition">
+                    Unlock Admin Dashboard
+                </button>
+            </form>
+            <a href="index.html" class="inline-block mt-5 text-xs text-gold-300/80 hover:text-gold-200">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Back to User Website
+            </a>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-dashboard" class="hidden pb-16">
+        <!-- Top Header -->
+        <header class="bg-forest-950/95 border-b border-gold-400/25 sticky top-0 z-40 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="font-display text-xl font-bold text-gold-300 tracking-wider">NYRA ADMIN PANEL</span>
+                    <span class="block text-xs text-gray-400">All 73 Plots Inventory &amp; Pricing Editor</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="px-4 py-2 rounded-full border border-gold-400/40 text-gold-200 text-xs sm:text-sm font-medium hover:bg-forest-800 transition">
+                        <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to User Page
+                    </a>
+                    <button id="logout-btn" type="button" class="px-4 py-2 rounded-full bg-red-950/70 border border-red-400/30 text-red-200 text-xs sm:text-sm font-medium hover:bg-red-900/70 transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+            <!-- Summary Counters -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel rounded-2xl p-5">
+                    <p class="text-xs uppercase tracking-wider text-gray-400">Total Listed Plots</p>
+                    <p id="stat-total" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">73</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-5 border-emerald-500/40">
+                    <p class="text-xs uppercase tracking-wider text-emerald-300">Available</p>
+                    <p id="stat-available" class="font-display text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">73</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-5 border-amber-500/40">
+                    <p class="text-xs uppercase tracking-wider text-amber-300">Reserved</p>
+                    <p id="stat-reserved" class="font-display text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-5 border-rose-500/40">
+                    <p class="text-xs uppercase tracking-wider text-rose-300">Sold Out</p>
+                    <p id="stat-sold" class="font-display text-2xl sm:text-3xl font-bold text-rose-400 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Add Extra Plot & Bulk Tools -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Plot Card -->
+                <div class="lg:col-span-2 glass-panel rounded-3xl p-6 sm:p-8">
+                    <h2 class="font-display text-lg font-bold text-gold-200 mb-5">
+                        <i class="fa-solid fa-plus-circle mr-2 text-gold-400"></i>Add Extra Plot
+                    </h2>
+
+                    <form id="plot-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Plot No *</label>
+                            <input type="text" id="plot-no" required placeholder="e.g., Plot 74" class="w-full px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-400/30 text-white text-sm focus:outline-none focus:border-gold-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Area (Cents) *</label>
+                            <input type="number" step="0.01" id="plot-cents" required placeholder="e.g., 12.40" class="w-full px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-400/30 text-white text-sm focus:outline-none focus:border-gold-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Facing *</label>
+                            <select id="plot-facing" class="w-full px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-400/30 text-white text-sm focus:outline-none focus:border-gold-300">
+                                <option value="East">East</option>
+                                <option value="North">North</option>
+                                <option value="North-East">North-East</option>
+                                <option value="West">West</option>
+                                <option value="South">South</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Rate / Cent (Lakhs) *</label>
+                            <input type="number" step="0.05" id="plot-rate" value="5.50" required class="w-full px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-400/30 text-white text-sm focus:outline-none focus:border-gold-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Category / Highlight</label>
+                            <input type="text" id="plot-tag" placeholder="Standard / Corner / Forest View" value="Standard Villa Plot" class="w-full px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-400/30 text-white text-sm focus:outline-none focus:border-gold-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gray-300 mb-1.5">Status *</label>
+                            <select id="plot-status" class="w-full px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-400/30 text-white text-sm focus:outline-none focus:border-gold-300">
+                                <option value="Available">Available</option>
+                                <option value="Reserved">Reserved</option>
+                                <option value="Sold">Sold</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3 pt-2">
+                            <button type="submit" class="px-6 py-3 rounded-full bg-gradient-to-r from-gold-400 to-gold-300 text-forest-950 font-bold text-sm hover:brightness-110 transition">
+                                <i class="fa-solid fa-plus mr-1.5"></i>Add Plot to Website
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bulk & Data Tools Card -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-gold-200 mb-2">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-2 text-gold-400"></i>Bulk &amp; Layout Tools
+                        </h2>
+                        <p class="text-xs text-gray-300 leading-relaxed mb-3">
+                            Edit any plot row directly in the table below. Changes auto-sync to <strong>index.html</strong>.
+                        </p>
+                        <div class="flex gap-2">
+                            <input type="number" step="0.05" id="bulk-rate-input" placeholder="New Rate (e.g. 5.75)" class="w-full px-3 py-2 rounded-xl bg-forest-950 border border-gold-400/30 text-white text-xs">
+                            <button type="button" id="apply-bulk-rate-btn" class="px-3.5 py-2 rounded-xl bg-gold-400/20 border border-gold-400/40 text-gold-200 text-xs font-semibold hover:bg-gold-400/30 whitespace-nowrap">
+                                Update All Rates
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <button type="button" id="export-btn" class="w-full py-2.5 px-4 rounded-xl border border-gold-400/40 text-gold-200 text-xs font-semibold hover:bg-forest-800 transition">
+                            <i class="fa-solid fa-download mr-1.5"></i>Download 73 Plots JSON Backup
+                        </button>
+                        <button type="button" id="reset-defaults-btn" class="w-full py-2.5 px-4 rounded-xl border border-gray-600 text-gray-300 text-xs font-semibold hover:bg-forest-800 transition">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset All 73 Plots to Default
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toast Notification -->
+            <div id="toast-msg" class="hidden fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-2xl bg-emerald-950 border border-emerald-400 text-emerald-200 text-sm font-semibold shadow-2xl"></div>
+
+            <!-- Full Inline Editable Plots Table -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-gold-200">All 73 Plots Editor (Direct Table Edit)</h2>
+                        <p class="text-xs text-gray-400">Edit Plot No, Cents, Facing, Rate, Category, or Status directly inside any row.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="filter-status-select" class="px-3.5 py-2 rounded-xl bg-forest-950 border border-gold-400/30 text-sm text-white focus:outline-none">
+                            <option value="All">All Status (73)</option>
+                            <option value="Available">Available</option>
+                            <option value="Reserved">Reserved</option>
+                            <option value="Sold">Sold</option>
+                        </select>
+                        <input type="text" id="search-plot" placeholder="Search Plot 01 - Plot 73..." class="px-4 py-2 rounded-xl bg-forest-950 border border-gold-400/30 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-gold-300">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[850px]">
+                        <thead>
+                            <tr class="border-b border-gold-400/25 text-xs uppercase tracking-wider text-gold-300">
+                                <th class="py-3.5 px-3">Plot No</th>
+                                <th class="py-3.5 px-3">Cents</th>
+                                <th class="py-3.5 px-3">Sq.Ft</th>
+                                <th class="py-3.5 px-3">Facing</th>
+                                <th class="py-3.5 px-3">Rate/Cent (L)</th>
+                                <th class="py-3.5 px-3">Est. Total</th>
+                                <th class="py-3.5 px-3">Category / Tag</th>
+                                <th class="py-3.5 px-3">Status</th>
+                                <th class="py-3.5 px-3 text-right">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-plot-tbody" class="divide-y divide-gold-400/15 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'nyra_dreamsquare_all73_plots_v1';
+        const ADMIN_PIN = '0777';
+
+        function buildAll73Plots() {
+            const facings = ['East', 'North', 'North-East', 'West'];
+            const list = [];
+            for (let i = 1; i <= 73; i++) {
+                const num = String(i).padStart(2, '0');
+                let cents = 12.40;
+                let tag = 'Standard Villa Plot';
+
+                if (i % 12 === 0) {
+                    cents = 22.29;
+                    tag = 'Grand Twin / Corner Plot';
+                } else if (i % 9 === 0) {
+                    cents = 17.22;
+                    tag = 'Premium Forest View';
+                } else if (i % 7 === 0) {
+                    cents = 9.24;
+                    tag = 'Compact Retreat Plot';
+                }
+
+                list.push({
+                    plotNo: `Plot ${num}`,
+                    cents: cents,
+                    facing: facings[(i - 1) % facings.length],
+                    rate: 5.50,
+                    tag: tag,
+                    status: 'Available'
+                });
+            }
+            return list;
+        }
+
+        function getPlots() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                const all73 = buildAll73Plots();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(all73));
+                return all73;
+            }
+            return JSON.parse(raw);
+        }
+
+        function savePlots(plots, shouldRender = true) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(plots));
+            if (shouldRender) renderAdminTable();
+            else updateStatsOnly(plots);
+            showToast('Saved & synced to user page!');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-2"></i>${msg}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        function updateStatsOnly(plots) {
+            document.getElementById('stat-total').textContent = plots.length;
+            document.getElementById('stat-available').textContent = plots.filter(p => p.status === 'Available').length;
+            document.getElementById('stat-reserved').textContent = plots.filter(p => p.status === 'Reserved').length;
+            document.getElementById('stat-sold').textContent = plots.filter(p => p.status === 'Sold').length;
+        }
+
+        // Auth Handling
+        const loginScreen = document.getElementById('login-screen');
+        const adminDashboard = document.getElementById('admin-dashboard');
+
+        if (sessionStorage.getItem('nyra_admin_auth') === 'true') {
+            loginScreen.classList.add('hidden');
+            adminDashboard.classList.remove('hidden');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin').value.trim();
+            if (pin === ADMIN_PIN) {
+                sessionStorage.setItem('nyra_admin_auth', 'true');
+                loginScreen.classList.add('hidden');
+                adminDashboard.classList.remove('hidden');
+                renderAdminTable();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            sessionStorage.removeItem('nyra_admin_auth');
+            location.reload();
+        });
+
+        // Direct Inline Field Update
+        window.updatePlotField = function(index, field, value) {
+            const plots = getPlots();
+            if (field === 'cents' || field === 'rate') {
+                const num = parseFloat(value);
+                if (isNaN(num) || num <= 0) return;
+                plots[index][field] = num;
+            } else {
+                plots[index][field] = value;
+            }
+            savePlots(plots, true);
+        };
+
+        window.deletePlot = function(index) {
+            const plots = getPlots();
+            if (confirm(`Delete ${plots[index].plotNo} from listing?`)) {
+                plots.splice(index, 1);
+                savePlots(plots, true);
+            }
+        };
+
+        // Render Inline Editable Table
+        function renderAdminTable() {
+            const plots = getPlots();
+            const searchTxt = (document.getElementById('search-plot').value || '').toLowerCase();
+            const statusFilter = document.getElementById('filter-status-select').value;
+            const tbody = document.getElementById('admin-plot-tbody');
+
+            updateStatsOnly(plots);
+            tbody.innerHTML = '';
+
+            plots.forEach((plot, index) => {
+                if (statusFilter !== 'All' && plot.status !== statusFilter) return;
+                if (searchTxt && !plot.plotNo.toLowerCase().includes(searchTxt) && !plot.tag.toLowerCase().includes(searchTxt)) return;
+
+                const sqft = Math.round(plot.cents * 435.6).toLocaleString('en-IN');
+                const priceLakhs = (plot.cents * plot.rate).toFixed(2);
+                const priceText = parseFloat(priceLakhs) >= 100
+                    ? `₹${(parseFloat(priceLakhs) / 100).toFixed(2)} Cr`
+                    : `₹${priceLakhs} L`;
+
+                const statusColors = {
+                    'Available': 'bg-emerald-950 text-emerald-300 border-emerald-500/50',
+                    'Reserved': 'bg-amber-950 text-amber-300 border-amber-500/50',
+                    'Sold': 'bg-rose-950 text-rose-300 border-rose-500/50'
+                };
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-forest-800/40 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-3">
+                        <input type="text" value="${plot.plotNo}" onchange="updatePlotField(${index}, 'plotNo', this.value)" class="w-24 px-2.5 py-1.5 rounded-lg bg-forest-950 border border-gold-400/25 text-white font-bold text-xs focus:border-gold-300 focus:outline-none">
+                    </td>
+                    <td class="py-3 px-3">
+                        <input type="number" step="0.01" value="${plot.cents.toFixed(2)}" onchange="updatePlotField(${index}, 'cents', this.value)" class="w-20 px-2.5 py-1.5 rounded-lg bg-forest-950 border border-gold-400/25 text-white text-xs focus:border-gold-300 focus:outline-none">
+                    </td>
+                    <td class="py-3 px-3 text-xs text-gray-400">${sqft}</td>
+                    <td class="py-3 px-3">
+                        <select onchange="updatePlotField(${index}, 'facing', this.value)" class="px-2 py-1.5 rounded-lg bg-forest-950 border border-gold-400/25 text-gray-200 text-xs focus:outline-none">
+                            <option value="East" ${plot.facing === 'East' ? 'selected' : ''}>East</option>
+                            <option value="North" ${plot.facing === 'North' ? 'selected' : ''}>North</option>
+                            <option value="North-East" ${plot.facing === 'North-East' ? 'selected' : ''}>North-East</option>
+                            <option value="West" ${plot.facing === 'West' ? 'selected' : ''}>West</option>
+                            <option value="South" ${plot.facing === 'South' ? 'selected' : ''}>South</option>
+                        </select>
+                    </td>
+                    <td class="py-3 px-3">
+                        <input type="number" step="0.05" value="${plot.rate.toFixed(2)}" onchange="updatePlotField(${index}, 'rate', this.value)" class="w-20 px-2.5 py-1.5 rounded-lg bg-forest-950 border border-gold-400/25 text-gold-200 text-xs focus:border-gold-300 focus:outline-none">
+                    </td>
+                    <td class="py-3 px-3 font-bold text-gold-300 text-xs">${priceText}</td>
+                    <td class="py-3 px-3">
+                        <input type="text" value="${plot.tag}" onchange="updatePlotField(${index}, 'tag', this.value)" class="w-44 px-2.5 py-1.5 rounded-lg bg-forest-950 border border-gold-400/25 text-gray-200 text-xs focus:border-gold-300 focus:outline-none">
+                    </td>
+                    <td class="py-3 px-3">
+                        <select onchange="updatePlotField(${index}, 'status', this.value)" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold focus:outline-none ${statusColors[plot.status]}">
+                            <option value="Available" ${plot.status === 'Available' ? 'selected' : ''}>Available</option>
+                            <option value="Reserved" ${plot.status === 'Reserved' ? 'selected' : ''}>Reserved</option>
+                            <option value="Sold" ${plot.status === 'Sold' ? 'selected' : ''}>Sold</option>
+                        </select>
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                        <button type="button" onclick="deletePlot(${index})" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 text-red-300 hover:bg-red-900 text-xs">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Add Extra Plot Form
+        document.getElementById('plot-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const plots = getPlots();
+            plots.push({
+                plotNo: document.getElementById('plot-no').value.trim(),
+                cents: parseFloat(document.getElementById('plot-cents').value),
+                facing: document.getElementById('plot-facing').value,
+                rate: parseFloat(document.getElementById('plot-rate').value),
+                tag: document.getElementById('plot-tag').value.trim() || 'Standard Villa Plot',
+                status: document.getElementById('plot-status').value
+            });
+            savePlots(plots, true);
+            e.target.reset();
+            document.getElementById('plot-rate').value = '5.50';
+            document.getElementById('plot-tag').value = 'Standard Villa Plot';
+        });
+
+        // Bulk Update All Rates
+        document.getElementById('apply-bulk-rate-btn').addEventListener('click', () => {
+            const newRate = parseFloat(document.getElementById('bulk-rate-input').value);
+            if (isNaN(newRate) || newRate <= 0) {
+                alert('Enter a valid rate per cent (e.g. 5.75)');
+                return;
+            }
+            const plots = getPlots().map(p => ({ ...p, rate: newRate }));
+            savePlots(plots, true);
+            document.getElementById('bulk-rate-input').value = '';
+        });
+
+        document.getElementById('search-plot').addEventListener('input', renderAdminTable);
+        document.getElementById('filter-status-select').addEventListener('change', renderAdminTable);
+
+        document.getElementById('export-btn').addEventListener('click', () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(getPlots(), null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", "nyra_73_plots_backup.json");
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        });
+
+        document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+            if (confirm('Reset all 73 plots to default available inventory?')) {
+                savePlots(buildAll73Plots(), true);
+            }
+        });
+
+        renderAdminTable();
+    </script>
+</body>
+</html>
